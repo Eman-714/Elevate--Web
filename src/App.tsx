@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Screen } from './types';
 import { UI } from './uiTheme';
 import Login from './components/Login';
-import Results from './components/results';
+import Results from './components/Result';
 import PureCodeScreen from './components/PureCodeScreen';
 import VibeCodeScreen from './components/VibeCodeScreen';
 import ExperienceCodeScreen from './components/ExperienceCodeScreen';
