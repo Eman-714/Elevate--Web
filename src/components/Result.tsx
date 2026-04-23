@@ -1,196 +1,155 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import {
-  BarChart3,
-  History,
-  Settings,
-  LayoutGrid,
-  Download,
-  RefreshCcw,
-  TrendingUp,
-  Trophy,
-  Bell,
-  Verified,
-} from 'lucide-react';
-import { UI } from '../uiTheme';
+import React from "react";
+import { motion } from "motion/react";
+import { UI } from "../uiTheme";
+import { TestResults } from "../types";
 
-interface ResultsProps {
-  onRestart: () => void;
+interface ResultProps {
+  results: TestResults;
+  onNext: () => void;
 }
 
-export default function Results({ onRestart }: ResultsProps) {
+const Result: React.FC<ResultProps> = ({ results, onNext }) => {
+  const { totalScore, maxScore, detailedResults } = results;
+
+  const percentage = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
+
+  // Badge logic based on percentage
+  const getBadge = () => {
+    if (percentage > 85) {
+      return {
+        label: "Great job!",
+        sub: "High Rank in Pure Coding",
+        // 🏅 Place your HIGH badge image here
+        // img: "/badges/high.png"
+      };
+    } else if (percentage > 70) {
+      return {
+        label: "Good effort!",
+        sub: "Medium Rank in Pure Coding",
+        // 🏅 Place your MEDIUM badge image here
+        // img: "/badges/medium.png"
+      };
+    } else if (percentage > 50) {
+      return {
+        label: "Keep going!",
+        sub: "Normal Rank in Pure Coding",
+        // 🏅 Place your NORMAL badge image here
+        // img: "/badges/normal.png"
+      };
+    } else {
+      return {
+        label: "Keep practicing!",
+        sub: "Beginner Rank in Pure Coding",
+        // 🏅 Place your BEGINNER badge image here
+        // img: "/badges/beginner.png"
+      };
+    }
+  };
+
+  const badge = getBadge();
+
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden">
-      <header className={UI.header}>
-        <div className="flex items-center gap-4">
-          <div className={UI.logoWrap}>
-            <span className="text-white text-[28px] font-bold leading-none">E</span>
+    <div className={`${UI.pageBg} min-h-screen flex flex-col`}>
+      {/* HEADER */}
+      <div className="px-10 pt-8 pb-4">
+        <p className="text-slate-500 text-sm font-medium tracking-wide">
+          Elevate
+        </p>
+        <h1 className="text-4xl font-black text-slate-900 tracking-tight uppercase">
+          Pure Coding Results
+        </h1>
+      </div>
+
+      <div className="flex-1 px-10 pb-10 flex flex-col gap-6 max-w-5xl w-full mx-auto">
+        {/* BADGE ROW */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="flex items-center justify-end gap-4"
+        >
+          {/* 🏅 Badge image placeholder — swap img tag when ready */}
+          <div className="w-16 h-16 rounded-full bg-white/40 border border-white/30 backdrop-blur-sm flex items-center justify-center shadow-inner">
+            {/* <img src={badge.img} alt="badge" className="w-full h-full object-contain" /> */}
+            <span className="text-2xl">🏅</span>
           </div>
-          <h2 className={UI.brandText}>Elevate</h2>
-        </div>
-
-        <nav className="hidden md:flex items-center gap-8">
-          <a
-            className="text-sm font-medium text-[#75a3ff] border-b-2 border-[#4d8dff] pb-1"
-            href="#"
-          >
-            Overview
-          </a>
-          <a className="text-sm font-medium text-slate-400 hover:text-white transition-colors" href="#">
-            History
-          </a>
-          <a className="text-sm font-medium text-slate-400 hover:text-white transition-colors" href="#">
-            Resources
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <button className="p-2 rounded-full hover:bg-white/5 text-slate-400">
-            <Bell className="w-5 h-5" />
-          </button>
-          <div className="h-10 w-10 rounded-full bg-white/[0.05] flex items-center justify-center border border-white/10 text-white font-semibold">
-            E
+          <div>
+            <p className="text-xl font-bold text-slate-900">{badge.label}</p>
+            <p className="text-sm text-slate-500">{badge.sub}</p>
           </div>
-        </div>
-      </header>
+        </motion.div>
 
-      <main className="flex-grow flex items-center justify-center p-6">
-        <div className="w-full max-w-4xl">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className={`${UI.panel} rounded-[28px] p-8 md:p-12 relative overflow-hidden`}
-          >
-            <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#4d8dff]/10 rounded-full blur-3xl"></div>
-            <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
+        {/* SECTION LABEL */}
+        <p className="text-xs font-semibold tracking-[0.18em] text-slate-400 uppercase">
+          Attempted Questions &amp; Scores
+        </p>
 
-            <div className="relative z-10">
-              <div className="text-center mb-10">
-                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2f6bff]/15 border border-[#2f6bff]/20 text-[#75a3ff] text-xs font-bold uppercase tracking-wider mb-4">
-                  <Verified className="w-4 h-4" /> Evaluation Complete
-                </span>
-
-                <h1 className="text-4xl md:text-5xl font-bold text-white mb-2 tracking-tight">
-                  Phenomenal Performance
-                </h1>
-
-                <p className="text-slate-300 text-lg max-w-md mx-auto">
-                  You&apos;ve successfully completed Pure Code, Vibe Code, and
-                  Experience Mode with excellent performance.
+        {/* RESULTS CARD */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className={`${UI.panel} rounded-[24px] overflow-hidden`}
+        >
+          {/* Question rows */}
+          <div className="divide-y divide-slate-200/60">
+            {detailedResults.map((q, index) => (
+              <motion.div
+                key={q.questionId}
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.12 + index * 0.05 }}
+                className="flex items-center justify-between px-8 py-5"
+              >
+                <p className="text-slate-700 text-[15px] leading-snug max-w-[80%]">
+                  Question {index + 1} ({q.status})
                 </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-                <div className={`${UI.panelSoft} rounded-xl flex flex-col items-center justify-center p-6`}>
-                  <span className="text-slate-400 text-sm font-medium mb-1">Final Score</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-[#75a3ff]">92</span>
-                    <span className="text-slate-500 text-xl">/100</span>
-                  </div>
-                </div>
-
-                <div className={`${UI.panelSoft} rounded-xl flex flex-col items-center justify-center p-6`}>
-                  <span className="text-slate-400 text-sm font-medium mb-1">Accuracy</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-white">46</span>
-                    <span className="text-slate-500 text-xl">/50</span>
-                  </div>
-                </div>
-
-                <div className={`${UI.panelSoft} rounded-xl flex flex-col items-center justify-center p-6`}>
-                  <span className="text-slate-400 text-sm font-medium mb-1">Time Invested</span>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-5xl font-bold text-white">42</span>
-                    <span className="text-slate-500 text-xl">min</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6 max-w-2xl mx-auto">
-                {[
-                  { label: 'Technical Proficiency', value: '98%' },
-                  { label: 'Critical Analysis', value: '85%' },
-                  { label: 'Problem Solving Speed', value: '92%' },
-                ].map((item, idx) => (
-                  <div className="space-y-2" key={item.label}>
-                    <div className="flex justify-between items-center text-sm">
-                      <span className="font-medium text-slate-300">{item.label}</span>
-                      <span className="text-[#75a3ff] font-bold">{item.value}</span>
-                    </div>
-
-                    <div className="w-full h-3 bg-white/[0.05] rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: item.value }}
-                        transition={{ duration: 1, delay: 0.4 + idx * 0.2 }}
-                        className="h-full bg-[#2f6bff] rounded-full"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-12">
-                <button className={`${UI.buttonPrimary} flex items-center justify-center gap-2`}>
-                  <Download className="w-5 h-5" />
-                  Download Detailed Report
-                </button>
-
-                <button
-                  onClick={onRestart}
-                  className={`${UI.buttonGhost} flex items-center justify-center gap-2`}
+                <span
+                  className={`text-lg font-semibold min-w-[2rem] text-right ${
+                    (q.score ?? 0) >= 8
+                      ? "text-green-600"
+                      : (q.score ?? 0) >= 5
+                        ? "text-amber-500"
+                        : "text-red-500"
+                  }`}
                 >
-                  <RefreshCcw className="w-5 h-5" />
-                  Retake Assessment
-                </button>
-              </div>
-            </div>
-          </motion.div>
+                  {q.score ?? 0}
+                </span>
+              </motion.div>
+            ))}
+          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-            <div className={`${UI.panelSoft} rounded-xl p-6 flex items-start gap-4`}>
-              <div className="bg-[#2f6bff]/20 p-3 rounded-lg text-[#75a3ff]">
-                <TrendingUp className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-white">Growth Milestone</h4>
-                <p className="text-sm text-slate-400 mt-1">
-                  Your performance improved significantly across all coding
-                  stages during this session.
-                </p>
-              </div>
+          {/* FOOTER ROW */}
+          <div className="flex items-center justify-between px-8 py-5 border-t border-slate-300/60 bg-white/[0.06]">
+            <div className="flex items-center gap-3">
+              <span className="font-bold text-slate-900 text-[15px]">
+                Total Score:
+              </span>
+              <span className="text-slate-700 text-[15px]">{maxScore}</span>
             </div>
-
-            <div className={`${UI.panelSoft} rounded-xl p-6 flex items-start gap-4`}>
-              <div className="bg-[#2f6bff]/20 p-3 rounded-lg text-[#75a3ff]">
-                <Trophy className="w-6 h-6" />
-              </div>
-              <div>
-                <h4 className="font-bold text-white">New Badge Earned</h4>
-                <p className="text-sm text-slate-400 mt-1">
-                  You&apos;ve unlocked the &quot;Architecture Master&quot;
-                  achievement for this score.
-                </p>
-              </div>
+            <div className="flex items-center gap-3">
+              <span className="font-bold text-slate-900 text-[15px]">
+                Your Score:
+              </span>
+              <span className="text-slate-700 text-[15px]">{totalScore}</span>
             </div>
           </div>
-        </div>
-      </main>
+        </motion.div>
 
-      <aside className="fixed left-0 top-1/2 -translate-y-1/2 ml-4 hidden xl:flex flex-col gap-4">
-        <button className="p-3 bg-[#2f6bff] rounded-xl text-white shadow-xl shadow-[#2f6bff]/20">
-          <LayoutGrid className="w-6 h-6" />
-        </button>
-        <button className="p-3 bg-white/[0.04] backdrop-blur-md rounded-xl text-slate-400 hover:text-white transition-colors border border-white/10">
-          <BarChart3 className="w-6 h-6" />
-        </button>
-        <button className="p-3 bg-white/[0.04] backdrop-blur-md rounded-xl text-slate-400 hover:text-white transition-colors border border-white/10">
-          <History className="w-6 h-6" />
-        </button>
-        <button className="p-3 bg-white/[0.04] backdrop-blur-md rounded-xl text-slate-400 hover:text-white transition-colors border border-white/10">
-          <Settings className="w-6 h-6" />
-        </button>
-      </aside>
+        {/* NEXT BUTTON */}
+        <div className="flex justify-end mt-2">
+          <motion.button
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            onClick={onNext}
+            className={`${UI.buttonPrimary} min-w-[140px]`}
+          >
+            NEXT
+          </motion.button>
+        </div>
+      </div>
     </div>
   );
-}
+};
+
+export default Result;
